@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner | SmartAssign</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .planner-card {
+            max-width: 650px;
+            margin: 30px auto;
+        }
+
+        .planner-card h1 {
+            margin-bottom: 12px;
+        }
+
+        .planner-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .result {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result h2 {
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">SmartAssign.</div>
+    <div>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/assignments">Assignments</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <section class="card planner-card">
+        <h1>Smart Study Planner 🧠</h1>
+        <p>
+            Estimate the time required for your study tasks
+            and create a simple study plan.
+        </p>
+
+        <form id="plannerForm">
+
+            <label>Assignment or Subject</label>
+            <input type="text" id="taskName"
+                   placeholder="Example: Java Programming" required>
+
+            <label>Estimated Study Hours</label>
+            <input type="number" id="hours"
+                   min="1" max="100" placeholder="Example: 5" required>
+
+            <label>Hours Available Per Day</label>
+            <input type="number" id="dailyHours"
+                   min="1" max="24" placeholder="Example: 2" required>
+
+            <button type="submit">Generate Study Plan</button>
+
+        </form>
+
+        <div class="result" id="result">
+            <h2>Your Study Plan</h2>
+            <p id="taskResult"></p>
+            <p id="daysResult"></p>
+            <p id="scheduleResult"></p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>© 2026 SmartAssign. All rights reserved.</footer>
+
+<script>
+    document.getElementById("plannerForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const task = document.getElementById("taskName").value;
+        const hours = Number(document.getElementById("hours").value);
+        const dailyHours = Number(document.getElementById("dailyHours").value);
+
+        if (hours <= 0 || dailyHours <= 0) {
+            alert("Please enter valid study hours.");
+            return;
+        }
+
+        const days = Math.ceil(hours / dailyHours);
+        const result = document.getElementById("result");
+
+        document.getElementById("taskResult").textContent =
+            "Task: " + task;
+
+        document.getElementById("daysResult").textContent =
+            "Estimated completion time: " + days + " day(s)";
+
+        document.getElementById("scheduleResult").textContent =
+            "Study " + Math.min(hours, dailyHours) +
+            " hour(s) per day to complete your task.";
+
+        result.style.display = "block";
+    });
+</script>
+
+</body>
+</html>

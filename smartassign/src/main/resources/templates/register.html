@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SmartAssign</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+        }
+        .auth-card h1 {
+            margin-bottom: 10px;
+        }
+        .auth-card p {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+        .auth-card button {
+            width: 100%;
+            margin-top: 12px;
+        }
+        .auth-card .bottom {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .auth-card a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card auth-card">
+    <div class="logo">SmartAssign.</div>
+    <br>
+    <h1>Create Account</h1>
+    <p>Start organizing your academic life today.</p>
+
+    <form th:action="@{/register}" method="post">
+        <label>Full Name</label>
+        <input type="text" name="fullName"
+               placeholder="Enter your full name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Create a password" minlength="8" required>
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <p class="bottom">
+        Already have an account?
+        <a href="/login">Login</a>
+    </p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartAssign | My Assignments</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        html {
+            min-height: 100%;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f4f6ff;
+            color: #172554;
+            overflow-x: hidden;
+        }
+
+        nav {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #5145cd;
+        }
+
+        .logo span {
+            color: #0d9488;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #475569;
+            margin-left: 18px;
+            font-weight: 600;
+        }
+
+        nav a:hover {
+            color: #5145cd;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1150px;
+            margin: 35px auto;
+            padding-bottom: 60px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #64748b;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            color: #5145cd;
+        }
+
+        .add-section {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .add-section h2 {
+            font-size: 24px;
+            margin-bottom: 25px;
+            color: #172554;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dbe2f0;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            background: #fbfcff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #5145cd;
+            box-shadow: 0 0 0 3px #ede9fe;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .add-btn {
+            margin-top: 25px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #5145cd, #7c3aed);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+
+        .section-title {
+            margin: 35px 0 20px;
+            font-size: 24px;
+        }
+
+        .assignment-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            margin-bottom: 18px;
+            border-left: 5px solid #5145cd;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .assignment-card h3 {
+            font-size: 19px;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .subject {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 15px 0;
+        }
+
+        .badge {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .high, .overdue {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .medium, .today {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .low {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .upcoming {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .later {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .details {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .action-btn {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .complete-btn {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .completed-card {
+            border-left-color: #10b981;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            background: white;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 700px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            nav {
+                flex-direction: column;
+            }
+
+            nav a {
+                margin: 0 6px;
+                font-size: 13px;
+            }
+
+            .add-section {
+                padding: 20px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Smart<span>Assign.</span></div>
+
+    <div>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/assignments">Assignments</a>
+        <a href="/planner">Planner</a>
+        <a href="/progress">Progress</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>My Assignments 📚</h1>
+        <p>Manage your tasks, prioritize deadlines and stay organized.</p>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Assignments</p>
+            <h2 th:text="${total}">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Assignments</p>
+            <h2 th:text="${pending}">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Completed Assignments</p>
+            <h2 th:text="${completed}">0</h2>
+        </div>
+
+    </div>
+
+    <!-- ADD ASSIGNMENT -->
+
+    <section class="add-section">
+
+        <h2>➕ Add New Assignment</h2>
+
+        <form th:action="@{/assignments}" method="post">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="title">Assignment Title</label>
+                    <input type="text"
+                           id="title"
+                           name="title"
+                           placeholder="Enter assignment title"
+                           maxlength="150"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text"
+                           id="subject"
+                           name="subject"
+                           placeholder="Enter subject"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dueDate">Deadline</label>
+                    <input type="date"
+                           id="dueDate"
+                           name="dueDate"
+                           th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority" name="priority" required>
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="difficulty">Difficulty</label>
+                    <select id="difficulty" name="difficulty" required>
+                        <option value="">Select Difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="estimatedHours">Estimated Hours</label>
+                    <input type="number"
+                           id="estimatedHours"
+                           name="estimatedHours"
+                           min="1"
+                           max="1000"
+                           placeholder="Example: 5"
+                           required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="description">Description</label>
+                    <textarea id="description"
+                              name="description"
+                              maxlength="1000"
+                              placeholder="Enter assignment details..."></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn">
+                + Add Assignment
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- PENDING ASSIGNMENTS -->
+
+    <h2 class="section-title">⏳ Pending Assignments</h2>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(pendingAssignments)}">
+
+        <h3>🎉 No pending assignments!</h3>
+        <p>Add your first assignment using the form above.</p>
+
+    </div>
+
+    <div th:each="assignment : ${pendingAssignments}"
+         class="assignment-card">
+
+        <div class="card-top">
+
+            <div>
+                <h3 th:text="${assignment.title}">Assignment Title</h3>
+                <p class="subject" th:text="${assignment.subject}">Subject</p>
+            </div>
+
+            <span class="badge"
+                  th:classappend="${assignment.priority == 'High' ? ' high' :
+                    assignment.priority == 'Medium' ? ' medium' : ' low'}"
+                  th:text="${assignment.priority + ' Priority'}">
+                Medium Priority
+            </span>
+
+        </div>
+
+        <div class="badges">
+
+            <span class="badge overdue"
+                  th:if="${assignment.dueDate != null and assignment.dueDate.isBefore(#temporals.createToday())}">
+                Overdue
+            </span>
+
+            <span class="badge today"
+                  th:if="${assignment.dueDate != null and assignment.dueDate.isEqual(#temporals.createToday())}">
+                Due Today
+            </span>
+
+            <span class="badge upcoming"
+                  th:if="${assignment.dueDate != null and assignment.dueDate.isAfter(#temporals.createToday()) and !assignment.dueDate.isAfter(#temporals.createToday().plusDays(7))}">
+                Upcoming
+            </span>
+
+            <span class="badge later"
+                  th:if="${assignment.dueDate != null and assignment.dueDate.isAfter(#temporals.createToday().plusDays(7))}">
+                Later
+            </span>
+
+            <span class="badge medium"
+                  th:text="${'Difficulty: ' + assignment.difficulty}">
+                Difficulty
+            </span>
+
+        </div>
+
+        <div class="details">
+
+            <p>
+                📅 Deadline:
+                <strong th:text="${assignment.dueDate}">Date</strong>
+            </p>
+
+            <p>
+                ⏱ Estimated time:
+                <strong th:text="${assignment.estimatedHours + ' hours'}">Hours</strong>
+            </p>
+
+            <p th:if="${assignment.description != null and !assignment.description.isEmpty()}">
+                📝 <span th:text="${assignment.description}"></span>
+            </p>
+
+        </div>
+
+        <div class="actions">
+
+            <form th:action="@{/assignments/{id}/complete(id=${assignment.id})}"
+                  method="post">
+
+                <button type="submit" class="action-btn complete-btn">
+                    ✓ Mark Completed
+                </button>
+
+            </form>
+
+            <form th:action="@{/assignments/{id}/delete(id=${assignment.id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this assignment?');">
+
+                <button type="submit" class="action-btn delete-btn">
+                    🗑 Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- COMPLETED ASSIGNMENTS -->
+
+    <h2 class="section-title">✅ Completed Assignments</h2>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(completedAssignments)}">
+
+        <p>No completed assignments yet.</p>
+
+    </div>
+
+    <div th:each="assignment : ${completedAssignments}"
+         class="assignment-card completed-card">
+
+        <div class="card-top">
+
+            <div>
+                <h3 th:text="${assignment.title}">Assignment Title</h3>
+                <p class="subject" th:text="${assignment.subject}">Subject</p>
+            </div>
+
+            <span class="badge low">Completed ✓</span>
+
+        </div>
+
+        <div class="details">
+
+            <p>
+                📅 Deadline:
+                <strong th:text="${assignment.dueDate}">Date</strong>
+            </p>
+
+        </div>
+
+        <div class="actions">
+
+            <form th:action="@{/assignments/{id}/delete(id=${assignment.id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this completed assignment?');">
+
+                <button type="submit" class="action-btn delete-btn">
+                    🗑 Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 SmartAssign | Made for students, everywhere 💜
+</footer>
+
+</body>
+</html>
