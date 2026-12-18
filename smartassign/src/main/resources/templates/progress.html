@@ -1,11 +1,15 @@
 
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Progress Tracker | SmartAssign</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
+
     <style>
         .progress-heading {
             margin-bottom: 30px;
@@ -37,109 +41,134 @@
 
         .progress-fill {
             height: 100%;
-            width: 0%;
             background: #2563eb;
             border-radius: 20px;
-            transition: width 0.4s;
+            transition: width 0.4s ease;
         }
 
         .message {
             color: #64748b;
             line-height: 1.7;
         }
+
+        @media(max-width: 600px) {
+            .progress-heading h1 {
+                font-size: 25px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-<nav>
-    <div class="logo">SmartAssign.</div>
-    <div>
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/assignments">Assignments</a>
-        <a href="/planner">Study Planner</a>
-    </div>
-</nav>
+    <!-- NAVIGATION -->
 
-<main class="container">
+    <nav>
+        <div class="logo">SmartAssign.</div>
 
-    <section class="progress-heading">
-        <h1>My Academic Progress 📈</h1>
-        <p>Track your productivity and celebrate your achievements.</p>
-    </section>
-
-    <section class="progress-grid">
-
-        <div class="card progress-card">
-            <p>Total Assignments</p>
-            <h2 id="total">0</h2>
+        <div>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/assignments">Assignments</a>
+            <a href="/planner">Study Planner</a>
+            <a href="/progress">Progress</a>
+            <a href="/login">Logout</a>
         </div>
+    </nav>
 
-        <div class="card progress-card">
-            <p>Completed</p>
-            <h2 id="completed">0</h2>
-        </div>
 
-        <div class="card progress-card">
-            <p>Pending</p>
-            <h2 id="pending">0</h2>
-        </div>
+    <main class="container">
 
-        <div class="card progress-card">
-            <p>Overdue</p>
-            <h2 id="overdue">0</h2>
-        </div>
+        <!-- HEADING -->
 
-    </section>
+        <section class="progress-heading">
 
-    <section class="card progress-section">
+            <h1>My Academic Progress 📈</h1>
 
-        <h2>Overall Completion</h2>
+            <p>
+                Track your productivity and celebrate your achievements.
+            </p>
 
-        <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
-        </div>
+        </section>
 
-        <h3 id="percentage">0% Completed</h3>
 
-        <p class="message" id="motivation">
-            Every completed assignment is a step towards your goals!
-        </p>
+        <!-- STATISTICS -->
 
-    </section>
+        <section class="progress-grid">
 
-</main>
+            <div class="card progress-card">
+                <p>Total Assignments</p>
+                <h2 th:text="${total}">0</h2>
+            </div>
 
-<footer>© 2026 SmartAssign. All rights reserved.</footer>
+            <div class="card progress-card">
+                <p>Completed</p>
+                <h2 th:text="${completed}">0</h2>
+            </div>
 
-<script>
-    // These values will be connected to the database later.
-    const totalAssignments = 0;
-    const completedAssignments = 0;
-    const pendingAssignments = 0;
-    const overdueAssignments = 0;
+            <div class="card progress-card">
+                <p>Pending</p>
+                <h2 th:text="${pending}">0</h2>
+            </div>
 
-    document.getElementById("total").textContent = totalAssignments;
-    document.getElementById("completed").textContent = completedAssignments;
-    document.getElementById("pending").textContent = pendingAssignments;
-    document.getElementById("overdue").textContent = overdueAssignments;
+            <div class="card progress-card">
+                <p>Overdue</p>
+                <h2 th:text="${overdue}">0</h2>
+            </div>
 
-    const percentage = totalAssignments === 0
-        ? 0
-        : Math.round((completedAssignments / totalAssignments) * 100);
+        </section>
 
-    document.getElementById("progressFill").style.width = percentage + "%";
-    document.getElementById("percentage").textContent = percentage + "% Completed";
 
-    if (percentage === 100 && totalAssignments > 0) {
-        document.getElementById("motivation").textContent =
-            "Amazing! You completed all your assignments!";
-    } else if (percentage >= 50) {
-        document.getElementById("motivation").textContent =
-            "Great progress! Keep going!";
-    }
-</script>
+        <!-- OVERALL COMPLETION -->
+
+        <section class="card progress-section">
+
+            <h2>Overall Completion</h2>
+
+            <div class="progress-bar">
+
+                <div class="progress-fill"
+                     th:style="'width:' + (${total > 0 ? (completed * 100 / total) : 0}) + '%'">
+                </div>
+
+            </div>
+
+            <h3>
+                <span th:text="${total > 0 ? (completed * 100 / total) : 0}">
+                    0
+                </span>% Completed
+            </h3>
+
+            <p class="message"
+               th:if="${total == 0}">
+                Add your first assignment to start tracking your progress!
+            </p>
+
+            <p class="message"
+               th:if="${total > 0 and completed == total}">
+                Amazing! You completed all your assignments!
+            </p>
+
+            <p class="message"
+               th:if="${total > 0 and completed < total and completed * 100 / total >= 50}">
+                Great progress! Keep going!
+            </p>
+
+            <p class="message"
+               th:if="${total > 0 and completed * 100 / total < 50}">
+                Keep working! Every completed assignment is a step towards your goals.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        © 2026 SmartAssign. All rights reserved.
+    </footer>
 
 </body>
 </html>
